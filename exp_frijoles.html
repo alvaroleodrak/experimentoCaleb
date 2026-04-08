@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌱 Experimento Frijoles</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #2d6a4f;
+    --green-mid: #40916c;
+    --green-light: #74c69d;
+    --green-pale: #d8f3dc;
+    --soil: #6b4226;
+    --soil-light: #a0522d;
+    --water: #48cae4;
+    --water-light: #ade8f4;
+    --sun: #ffb703;
+    --bg: #f0fdf4;
+    --card: #ffffff;
+    --text: #1b4332;
+    --muted: #74c69d;
+    --check-ok: #2d6a4f;
+    --check-bad: #e63946;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, #b7e4c740 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 100%, #d8f3dc80 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .emoji-big { font-size: 52px; display: block; margin-bottom: 4px; }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(28px, 6vw, 42px);
+    color: var(--green-dark);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--green-mid);
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 0 auto 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    padding: 6px 12px;
+    border-radius: 99px;
+    box-shadow: 0 2px 8px #40916c22;
+  }
+
+  .legend-icon { font-size: 16px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .day-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 2px 12px #40916c18;
+    border: 2px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .day-card.watering-day {
+    border-color: var(--water-light);
+  }
+
+  .day-card.rest-day {
+    background: #f8fdf9;
+    opacity: 0.85;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .day-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: var(--green-dark);
+    min-width: 36px;
+  }
+
+  .day-date {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .badge-water {
+    background: var(--water-light);
+    color: #0077b6;
+  }
+
+  .badge-rest {
+    background: #e9f5db;
+    color: var(--green-mid);
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .check-btn {
+    flex: 1;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 2px solid;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    background: white;
+    transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-agua {
+    border-color: var(--water);
+    color: #0077b6;
+  }
+
+  .btn-agua:hover, .btn-agua.active {
+    background: var(--water-light);
+    border-color: #0077b6;
+  }
+
+  .btn-ok {
+    border-color: var(--green-light);
+    color: var(--green-dark);
+  }
+
+  .btn-ok:hover, .btn-ok.active {
+    background: var(--green-pale);
+    border-color: var(--green-dark);
+  }
+
+  .btn-mal {
+    border-color: #f4a261;
+    color: #c1440e;
+  }
+
+  .btn-mal:hover, .btn-mal.active {
+    background: #ffe0cc;
+    border-color: #c1440e;
+  }
+
+  .btn-icon { font-size: 15px; }
+
+  /* Rest day lock */
+  .day-card.rest-day .btn-agua {
+    opacity: 0.35;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  /* Completed glow */
+  .day-card.done {
+    border-color: var(--green-light);
+    box-shadow: 0 4px 16px #74c69d44;
+  }
+
+  .progress-wrap {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    background: white;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: 0 2px 12px #40916c18;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 12px;
+    background: var(--green-pale);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    min-width: 0%;
+  }
+
+  .notes-area {
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #b7e4c7;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    resize: none;
+    outline: none;
+    background: #f8fdf9;
+    transition: border-color 0.2s;
+    display: none;
+  }
+
+  .notes-area:focus { border-color: var(--green-mid); }
+
+  .day-card.active-notes .notes-area { display: block; }
+
+  .btn-notes {
+    width: 100%;
+    background: none;
+    border: 1.5px dashed #b7e4c7;
+    color: var(--muted);
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .btn-notes:hover { border-color: var(--green-mid); color: var(--green-dark); background: #f0fdf4; }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="emoji-big">🌱</span>
+  <h1>Experimento: ¡Mis Frijoles!</h1>
+  <p class="subtitle">25 días · Inicio: 7 de abril 2026 · Riego día por medio 💧</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>🌿 Progreso del experimento</span>
+    <span id="progress-text">0 / 25 días</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-icon">💧</span> Día de riego</div>
+  <div class="legend-item"><span class="legend-icon">😴</span> Día de descanso</div>
+  <div class="legend-item"><span class="legend-icon">✅</span> Regado</div>
+  <div class="legend-item"><span class="legend-icon">🟢</span> Planta bien</div>
+  <div class="legend-item"><span class="legend-icon">🔴</span> Planta mal</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  🫘 Cuida tus vasitos cada 2 días · El progreso se guarda automáticamente
+</footer>
+
+<script>
+const START = new Date(2026, 3, 7); // April 7, 2026
+const DAYS = 25;
+const DAYS_ES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS_ES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+function getDate(dayIndex) {
+  const d = new Date(START);
+  d.setDate(START.getDate() + dayIndex);
+  return d;
+}
+
+function formatDate(d) {
+  return `${DAYS_ES[d.getDay()]} ${d.getDate()} ${MONTHS_ES[d.getMonth()]}`;
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('frijoles_exp') || '{}'); } catch { return {}; }
+}
+
+function saveState(state) {
+  try { localStorage.setItem('frijoles_exp', JSON.stringify(state)); } catch {}
+}
+
+let state = loadState();
+
+function updateProgress() {
+  const done = Object.keys(state).filter(k => state[k].checked).length;
+  document.getElementById('progress-text').textContent = `${done} / ${DAYS} días`;
+  document.getElementById('progress-fill').style.width = `${(done/DAYS)*100}%`;
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < DAYS; i++) {
+    const d = getDate(i);
+    const isWatering = (i % 2 === 0); // day 1,3,5... = water (0-indexed: 0,2,4...)
+    const key = `day_${i}`;
+    const s = state[key] || {};
+
+    const card = document.createElement('div');
+    card.className = `day-card ${isWatering ? 'watering-day' : 'rest-day'} ${s.checked ? 'done' : ''} ${s.notes ? 'active-notes' : ''}`;
+
+    const waterBtnActive = s.watered ? 'active' : '';
+    const okBtnActive = s.plant === 'ok' ? 'active' : '';
+    const malBtnActive = s.plant === 'mal' ? 'active' : '';
+
+    card.innerHTML = `
+      <div class="day-header">
+        <span class="day-number">Día ${i+1}</span>
+        <span class="day-date">${formatDate(d)}</span>
+        <span class="badge ${isWatering ? 'badge-water' : 'badge-rest'}">${isWatering ? '💧 Riego' : '😴 Descanso'}</span>
+      </div>
+      <div class="controls">
+        <button class="check-btn btn-agua ${waterBtnActive}" data-key="${key}" data-action="water" title="Marcar agua echada">
+          <span class="btn-icon">💧</span> Agua echada
+        </button>
+        <button class="check-btn btn-ok ${okBtnActive}" data-key="${key}" data-action="ok">
+          <span class="btn-icon">🟢</span> Bien
+        </button>
+        <button class="check-btn btn-mal ${malBtnActive}" data-key="${key}" data-action="mal">
+          <span class="btn-icon">🔴</span> Mal
+        </button>
+      </div>
+      <button class="btn-notes" data-key="${key}" data-action="notes">${s.notes ? '📝 Ver nota' : '+ Agregar nota'}</button>
+      <textarea class="notes-area" data-key="${key}" placeholder="Observaciones del día..." rows="2">${s.notes || ''}</textarea>
+    `;
+
+    grid.appendChild(card);
+  }
+
+  // Events
+  grid.querySelectorAll('.check-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { key, action } = btn.dataset;
+      if (!state[key]) state[key] = {};
+
+      if (action === 'water') {
+        state[key].watered = !state[key].watered;
+      } else if (action === 'ok') {
+        state[key].plant = state[key].plant === 'ok' ? null : 'ok';
+      } else if (action === 'mal') {
+        state[key].plant = state[key].plant === 'mal' ? null : 'mal';
+      }
+
+      // Mark as checked if at least one action done
+      state[key].checked = !!(state[key].watered || state[key].plant);
+
+      saveState(state);
+      render();
+      updateProgress();
+    });
+  });
+
+  grid.querySelectorAll('.btn-notes').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.day-card');
+      card.classList.toggle('active-notes');
+      btn.textContent = card.classList.contains('active-notes') ? '📝 Ver nota' : '+ Agregar nota';
+    });
+  });
+
+  grid.querySelectorAll('.notes-area').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const { key } = ta.dataset;
+      if (!state[key]) state[key] = {};
+      state[key].notes = ta.value;
+      saveState(state);
+    });
+  });
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
